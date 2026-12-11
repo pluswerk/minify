@@ -12,6 +12,23 @@ TYPO3 13.4 or 14.3, PHP 8.2 - 8.6
 
 `composer req pluswerk/minify`
 
+# Disabling minification
+
+Set the `disabled` extension configuration option to `1` to switch minification
+off completely. The default is `0` (minification active).
+
+This is handy for environment-specific behaviour. To keep the HTML readable in
+development while leaving it active everywhere else, set it per context in
+`config/system/additional.php`:
+
+```php
+use TYPO3\CMS\Core\Core\Environment;
+
+if (Environment::getContext()->isDevelopment()) {
+    $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['minify']['disabled'] = '1';
+}
+```
+
 # Configuration
 
 Extension configuration `minify` (Admin tools > Settings > Extension configuration): one switch per optimization of

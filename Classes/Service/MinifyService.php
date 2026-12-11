@@ -22,6 +22,10 @@ class MinifyService
      */
     public function minify(string $html): string
     {
+        if ($this->isFeatureActive('disabled')) {
+            return $html;
+        }
+
         $prefix = 'plusminify' . bin2hex(random_bytes(6)) . 'x';
         $whitespaces = [];
         $protectedHtml = preg_replace_callback(
