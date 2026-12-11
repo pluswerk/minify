@@ -10,12 +10,42 @@ use voku\helper\HtmlMin;
 #[Autoconfigure(public: true)]
 class MinifyService
 {
+    /**
+     * An inline element whose only content is whitespace (groups: opening tag, element name, whitespace, closing tag).
+     */
+    private const WHITESPACE_ONLY_INLINE_ELEMENT = '~(<(a|abbr|b|bdi|bdo|cite|code|data|del|dfn|em|i|ins|kbd|label|mark|q|s|samp|small|span|strong|sub|sup|time|u|var)(?:\\s(?:[^>"\']|"[^"]*"|\'[^\']*\')*)?>)(\\s+)(</\\2\\s*>)~i';
+
+    /**
+     * Minifies the HTML. The whitespace that is the only content of an inline element is rendered ("a,<em> </em>b"
+     * shows "a, b"), but the DOM parser of voku/html-min drops it: it is replaced by a placeholder before and restored
+     * exactly after the minification.
+     */
     public function minify(string $html): string
     {
         if ($this->isFeatureActive('disabled')) {
             return $html;
         }
 
+        $prefix = 'plusminify' . bin2hex(random_bytes(6)) . 'x';
+        $whitespaces = [];
+        $protectedHtml = preg_replace_callback(
+            self::WHITESPACE_ONLY_INLINE_ELEMENT,
+            static function (array $match) use ($prefix, &$whitespaces): string {
+                $placeholder = $prefix . count($whitespaces) . 'x';
+                $whitespaces[$placeholder] = $match[3];
+                return $match[1] . $placeholder . $match[4];
+            },
+            $html
+        );
+        if ($protectedHtml === null) {
+            return $this->minifyHtml($html);
+        }
+
+        return strtr($this->minifyHtml($protectedHtml), $whitespaces);
+    }
+
+    private function minifyHtml(string $html): string
+    {
         $htmlMin = new HtmlMin();
         $htmlMin->doOptimizeViaHtmlDomParser($this->isFeatureActive('optimize_via_html_dom_parser'));
         $htmlMin->doSumUpWhitespace($this->isFeatureActive('sum_up_whitespace'));

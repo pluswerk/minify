@@ -9,21 +9,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [ '82', '83', '84' ]
-        typo3: [ '12', '13' ]
-    container:
-      image: ghcr.io/typo3/core-testing-php${{ matrix.php }}:latest
+        php: [ '8.2', '8.3', '8.4', '8.5', '8.6' ]
+        typo3: [ '13.4', '14.3' ]
+        include:
+          # andersundsehr/ssi-include (dev) allows PHP up to 8.5
+          - php: '8.6'
+            typo3: '13.4'
+            ignorePlatformReqs: '--ignore-platform-req=php+'
     steps:
-      - name: Install dependencies
-        run: apk add --no-cache nodejs
       - uses: actions/checkout@v5
-      - uses: actions/cache@v4
+      - uses: shivammathur/setup-php@v2
         with:
-          path: ~/.composer/cache/files
-          key: ${{ runner.os }}-${{ matrix.php }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ matrix.php }}-composer-
-      - run: git config --global --add safe.directory $GITHUB_WORKSPACE
-      - run: composer switchto${{ matrix.typo3 }}
-      - run: ./vendor/bin/grumphp run --ansi --no-interaction
+          php-version: ${{ matrix.php }}
+          coverage: pcov
+      # andersundsehr/ssi-include (dev) has no TYPO3 14 release yet
+      - run: composer remove andersundsehr/ssi-include --dev --no-update
+        if: matrix.typo3 == '14.3'
+      - run: composer require typo3/minimal="^${{ matrix.typo3 }}" --dev --with-all-dependencies --no-interaction --no-progress ${{ matrix.ignorePlatformReqs }}
+      - run: composer check-platform-reqs --no-dev
+        if: matrix.php == '8.6'
+      - run: ./vendor/bin/grumphp run --ansi
       - run: composer test

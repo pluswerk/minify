@@ -158,4 +158,37 @@ class MinifyServiceTest extends TestCase
 
         self::assertStringEndsWith('</body>', $result);
     }
+
+    // -------------------------------------------------------------------------
+    // Whitespace that is the only content of an inline element is rendered
+    // ("a,<em> </em>b" shows "a, b"), the DOM parser of voku/html-min drops it.
+    // -------------------------------------------------------------------------
+
+    #[Test]
+    public function minifyKeepsTheWhitespaceOfInlineElementsThatContainOnlyWhitespace(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['minify']['optimize_via_html_dom_parser'] = '1';
+        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['minify']['sum_up_whitespace'] = '1';
+
+        $html = '<html><head><meta charset="utf-8"></head><body><ul><li>EN 1995-1-1,<em> </em>EN 1995-1-2</li></ul>'
+            . '<p><a href="/x">hier<span style="color: red"> </span></a>klicken</p></body></html>';
+
+        $result = $this->subject->minify($html);
+
+        self::assertStringContainsString('EN 1995-1-1,<em> </em>EN 1995-1-2', $result);
+        self::assertStringContainsString('hier<span style="color: red"> </span></a>klicken', $result);
+    }
+
+    #[Test]
+    public function minifyKeepsTheExactWhitespaceOfInlineElementsInPreformattedText(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['minify']['optimize_via_html_dom_parser'] = '1';
+        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['minify']['sum_up_whitespace'] = '1';
+
+        $html = '<html><head><meta charset="utf-8"></head><body><pre>a<em>' . "  \n " . '</em>b</pre></body></html>';
+
+        $result = $this->subject->minify($html);
+
+        self::assertStringContainsString('<pre>a<em>' . "  \n " . '</em>b</pre>', $result);
+    }
 }
