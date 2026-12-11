@@ -1,4 +1,4 @@
-# cat=plus_minify; type=boolean; label=disable minification entirely (e.g. set to 1 in Development via AdditionalConfiguration.php)
+# cat=plus_minify; type=boolean; label=disable minification entirely (e.g. set to 1 in Development via config/system/additional.php)
 disabled = 0
 
 # cat=plus_minify; type=boolean; label=optimize html via "HtmlDomParser()"

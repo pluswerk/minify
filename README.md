@@ -27,6 +27,8 @@ use TYPO3\CMS\Core\Core\Environment;
 if (Environment::getContext()->isDevelopment()) {
     $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['minify']['disabled'] = '1';
 }
+```
+
 # Configuration
 
 Extension configuration `minify` (Admin tools > Settings > Extension configuration): one switch per optimization of
