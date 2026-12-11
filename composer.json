@@ -10,13 +10,13 @@
   "require": {
     "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
     "composer-runtime-api": "^2",
-    "typo3/cms-core": "^13.4",
+    "typo3/cms-core": "^13.4 || ^14.3",
     "voku/html-min": "^5.0.0"
   },
   "require-dev": {
     "andersundsehr/ssi-include": "^3.0",
     "pluswerk/grumphp-config": "^11.4.0",
-    "saschaegerer/phpstan-typo3": "^2.1.1",
+    "saschaegerer/phpstan-typo3": "^2.1.1 || ^3.1",
     "ssch/typo3-rector": "^3.16.0",
     "typo3/testing-framework": "^9.4"
   },
